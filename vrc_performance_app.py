@@ -179,7 +179,7 @@ else:
                 # Create chart
                 timeline = (
                     alt.Chart(filtered)
-                    .mark_line(point=True)
+                    .mark_circle(size=60)
                     .encode(
                         x=alt.X("time:T", title="Time"),
                         y=alt.Y("cmd:N", title="Command"),
