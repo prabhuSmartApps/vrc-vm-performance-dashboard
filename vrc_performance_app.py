@@ -166,6 +166,41 @@ else:
 
         st.divider()
 
+                # --- Command Timeline ---
+        st.subheader("⏱️ Command Timeline")
+        st.write("Shows when each command was detected over time. Useful for spotting patterns, bursts, or delays.")
+
+        # Ensure timestamp is present
+        if "timestamp" in filtered.columns:
+            try:
+                # Convert timestamp (ms → datetime)
+                filtered["time"] = pd.to_datetime(filtered["timestamp"], unit="ms")
+
+                # Create chart
+                timeline = (
+                    alt.Chart(filtered)
+                    .mark_line(point=True)
+                    .encode(
+                        x=alt.X("time:T", title="Time"),
+                        y=alt.Y("cmd:N", title="Command"),
+                        color="cmd:N",
+                        tooltip=["cmd", "mac", "time", "energy", "score"]
+                    )
+                    .properties(height=400)
+                    .interactive()
+                )
+
+                st.altair_chart(timeline, use_container_width=True)
+
+            except Exception as e:
+                st.error(f"Failed to generate timeline: {e}")
+
+        else:
+            st.info("Timestamp field not available for timeline chart.")
+
+        st.divider()
+
+
         # --- Device Details Table ---
         st.subheader("🧠 Connected Device Details")
         st.dataframe(devices)
