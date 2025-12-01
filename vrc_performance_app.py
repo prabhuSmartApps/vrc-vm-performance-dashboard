@@ -3,6 +3,8 @@ import pandas as pd
 import json
 import altair as alt
 import openpyxl
+import time
+
 
 
 st.set_page_config(page_title="VRC Voice Model Dashboard", layout="wide")
@@ -79,23 +81,39 @@ else:
 
         # --- TEST HEADER ---
         test_id = test_info.get("testId", "N/A")
-        if "timestamp" in test_info:
-            test_date = pd.to_datetime(test_info["timestamp"], unit="ms").strftime("%Y-%m-%d")
+
+        # Start & End timestamps
+        start_ts = test_info.get("startTimestamp")
+        end_ts = test_info.get("endTimestamp")
+
+        # Date formatting
+        if start_ts:
+            test_date = pd.to_datetime(start_ts, unit="ms").strftime("%Y-%m-%d")
         else:
             test_date = "N/A"
 
+        # Duration calculation
+        if start_ts and end_ts:
+            duration_ms = end_ts - start_ts
+            duration_sec = int(duration_ms / 1000)
+            duration_str = time.strftime("%H:%M:%S", time.gmtime(duration_sec))
+        else:
+            duration_str = "N/A"
+
+        # Render with pill badge for duration
         st.markdown(
             f"""
             <div style='display: flex; justify-content: space-between; align-items: center;
                         padding: 0.6em 1em; background-color: #f8f9fa;
                         border-radius: 10px; border: 1px solid #e0e0e0;'>
-                <h3 style='margin: 0; color: #333;'>📋 Test ID: {test_id}</h3>
-                <p style='margin: 0; font-size: 1.1em; color: #555;'>🗓️ Date: {test_date}</p>
+                <div>
+                    <h3 style='margin: 0; color: #333;'>📋 Test ID: {test_id}</h3>
+                    <p style='margin: 0; font-size: 1.1em; color: #555;'>🗓️ Date: {test_date}               ⏱️ Duration: {duration_str} </p>
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
-
         # --- Overview Section ---
         st.subheader("🎯 Test Overview")
         col3, col4, col5 = st.columns(3)
